@@ -14,7 +14,7 @@ def parse_args():
         "--model",
         type=str,
         default="regnet_y_800mf",
-        choices=["regnet_y_800mf", "convnext_tiny", "custom_cnn", "efficientnet_b0", "all"],
+        choices=["regnet_y_800mf", "convnext_tiny", "custom_cnn", "all"],
         help="Arsitektur model deep learning (selain baseline Kaggle ResNet50/VGG16) atau 'all' untuk melatih komparasi semua model.",
     )
     parser.add_argument(
@@ -95,7 +95,7 @@ def main():
         train_and_eval_fold(args.fold, args, device)
     elif args.model == "all":
         import pandas as pd
-        candidate_models = ["regnet_y_800mf", "convnext_tiny", "efficientnet_b0"]
+        candidate_models = ["regnet_y_800mf", "convnext_tiny", "custom_cnn"]
         comparison_records = []
 
         print("\n" + "#" * 65)

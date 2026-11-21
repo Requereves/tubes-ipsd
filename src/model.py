@@ -58,7 +58,6 @@ def build_model(model_name="regnet_y_800mf", num_classes=6, pretrained=True, dro
     Pilihan model:
     - 'regnet_y_800mf': Arsitektur RegNet (AnyNet space) dari Meta AI, akurat, cepat & jarang dipakai kompetitor.
     - 'convnext_tiny': Arsitektur modern ConvNeXt dari Meta AI
-    - 'efficientnet_b0': Model efisien dengan compound scaling
     - 'custom_cnn': Arsitektur CNN mandiri yang dirancang khusus
     """
     model_key = model_name.lower().replace("-", "_").replace(" ", "")
@@ -83,20 +82,10 @@ def build_model(model_name="regnet_y_800mf", num_classes=6, pretrained=True, dro
         )
         return model
 
-    elif "efficientnet" in model_key:
-        weights = models.EfficientNet_B0_Weights.DEFAULT if pretrained else None
-        model = models.efficientnet_b0(weights=weights)
-        in_features = model.classifier[1].in_features
-        model.classifier[1] = nn.Sequential(
-            nn.Dropout(p=dropout_rate),
-            nn.Linear(in_features, num_classes),
-        )
-        return model
-
     elif model_key in ["custom_cnn", "simple", "cnn"]:
         return CustomCNN(in_channels=3, num_classes=num_classes)
 
     else:
         raise ValueError(
-            f"Model '{model_name}' tidak dikenali. Pilih: ['convnext_tiny', 'efficientnet_b0', 'custom_cnn']"
+            f"Model '{model_name}' tidak dikenali. Pilih: ['regnet_y_800mf', 'convnext_tiny', 'custom_cnn']"
         )
