@@ -9,7 +9,7 @@ Dataset: [Mpox Skin Lesion Dataset v2.0](https://www.kaggle.com/datasets/joydipp
 ```
 train.py            # entry point (argparse)
 src/dataset.py      # DataLoader per fold + pre-processing + augmentasi
-src/model.py        # ConvNeXt-Tiny, RegNetY-800MF, Custom CNN, EfficientNet-B0
+src/model.py        # ConvNeXt-Tiny, RegNetY-800MF, Custom CNN
 src/train_eval.py   # loop training, validasi, testing, 5-fold CV
 src/utils.py        # metrik, plot learning curve / confusion matrix / ROC, ringkasan
 Results/            # gambar & tabel hasil
