@@ -14,8 +14,8 @@ def parse_args():
         "--model",
         type=str,
         default="regnet_y_800mf",
-        choices=["regnet_y_800mf", "convnext_tiny", "custom_cnn", "efficientnet_b0"],
-        help="Arsitektur model deep learning (selain baseline Kaggle ResNet50/VGG16)",
+        choices=["regnet_y_800mf", "convnext_tiny", "custom_cnn", "efficientnet_b0", "all"],
+        help="Arsitektur model deep learning (selain baseline Kaggle ResNet50/VGG16) atau 'all' untuk melatih komparasi semua model.",
     )
     parser.add_argument(
         "--device",
@@ -93,6 +93,46 @@ def main():
         device, _ = get_device(args.device)
         print(f"Menjalankan evaluasi Fold {args.fold}...")
         train_and_eval_fold(args.fold, args, device)
+    elif args.model == "all":
+        import pandas as pd
+        candidate_models = ["regnet_y_800mf", "convnext_tiny", "efficientnet_b0"]
+        comparison_records = []
+
+        print("\n" + "#" * 65)
+        print("MEMULAI PIPELINE BENCHMARK SEMUA MODEL (5-FOLD CROSS VALIDATION)")
+        print(f"Daftar Model: {candidate_models}")
+        print("#" * 65)
+
+        for m in candidate_models:
+            print(f"\n{'='*25} MELATIH MODEL: {m} {'='*25}")
+            args.model = m
+            summary_df = run_5fold_cv(args)
+
+            mean_row = summary_df[summary_df["Fold"] == "Mean"].iloc[0]
+            std_row = summary_df[summary_df["Fold"] == "Std"].iloc[0]
+
+            comparison_records.append({
+                "Model": m,
+                "Accuracy": f"{mean_row['Accuracy']:.4f} ± {std_row['Accuracy']:.4f}",
+                "Precision (Macro)": f"{mean_row['Precision (Macro)']:.4f} ± {std_row['Precision (Macro)']:.4f}",
+                "Recall (Macro)": f"{mean_row['Recall (Macro)']:.4f} ± {std_row['Recall (Macro)']:.4f}",
+                "F1-Score (Macro)": f"{mean_row['F1-Score (Macro)']:.4f} ± {std_row['F1-Score (Macro)']:.4f}",
+                "ROC-AUC (Macro)": f"{mean_row['ROC-AUC (Macro)']:.4f} ± {std_row['ROC-AUC (Macro)']:.4f}",
+            })
+
+        comp_df = pd.DataFrame(comparison_records)
+        csv_path = os.path.join(args.results_dir, "model_comparison_summary.csv")
+        md_path = os.path.join(args.results_dir, "model_comparison_summary.md")
+        comp_df.to_csv(csv_path, index=False)
+        with open(md_path, "w", encoding="utf-8") as f:
+            f.write("# Ringkasan Komparasi Semua Model (5-Fold CV)\n\n")
+            f.write(comp_df.to_markdown(index=False))
+
+        print("\n" + "=" * 65)
+        print("RINGKASAN AKHIR KOMPARASI SEMUA MODEL (TEST SET):")
+        print("=" * 65)
+        print(comp_df.to_string(index=False))
+        print(f"\nTersimpan di: {csv_path} dan {md_path}")
     else:
         run_5fold_cv(args)
 

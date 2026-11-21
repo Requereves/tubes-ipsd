@@ -77,14 +77,20 @@ def build_model(model_name="regnet_y_800mf", num_classes=6, pretrained=True, dro
         weights = models.ConvNeXt_Tiny_Weights.DEFAULT if pretrained else None
         model = models.convnext_tiny(weights=weights)
         in_features = model.classifier[2].in_features
-        model.classifier[2] = nn.Linear(in_features, num_classes)
+        model.classifier[2] = nn.Sequential(
+            nn.Dropout(p=dropout_rate),
+            nn.Linear(in_features, num_classes),
+        )
         return model
 
     elif "efficientnet" in model_key:
         weights = models.EfficientNet_B0_Weights.DEFAULT if pretrained else None
         model = models.efficientnet_b0(weights=weights)
         in_features = model.classifier[1].in_features
-        model.classifier[1] = nn.Linear(in_features, num_classes)
+        model.classifier[1] = nn.Sequential(
+            nn.Dropout(p=dropout_rate),
+            nn.Linear(in_features, num_classes),
+        )
         return model
 
     elif model_key in ["custom_cnn", "simple", "cnn"]:
